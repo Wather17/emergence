@@ -168,6 +168,17 @@ func decrypt(path, password, destination string) ([]entry, error) {
 	if err != nil {
 		return nil, fmt.Errorf("senha incorreta ou arquivo criptografado inválido: %w", err)
 	}
+	var cleanDest string
+	if destination != "" {
+		absDest, err := filepath.Abs(destination)
+		if err != nil {
+			return nil, err
+		}
+		cleanDest = absDest
+		if !strings.HasSuffix(cleanDest, string(os.PathSeparator)) {
+			cleanDest += string(os.PathSeparator)
+		}
+	}
 	tr := tar.NewReader(r)
 	entries := []entry{}
 	seen := map[string]bool{}
@@ -197,7 +208,10 @@ func decrypt(path, password, destination string) ([]entry, error) {
 		}
 		var out *os.File
 		if destination != "" {
-			p := filepath.Join(destination, filepath.FromSlash(e.Name))
+			p := filepath.Join(cleanDest, filepath.FromSlash(e.Name))
+			if !strings.HasPrefix(p, cleanDest) {
+				return nil, fmt.Errorf("caminho inválido: %q", e.Name)
+			}
 			if e.Dir {
 				if err := os.MkdirAll(p, 0700); err != nil {
 					return nil, err
