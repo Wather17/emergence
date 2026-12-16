@@ -5,8 +5,8 @@ go 1.26.6
 require (
 	filippo.io/age v1.4.0
 	github.com/gofrs/flock v0.13.2
-	golang.org/x/sys v0.50.0
-	golang.org/x/term v0.48.0
+	golang.org/x/sys v0.51.0
+	golang.org/x/term v0.49.0
 )
 
 require (
